@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 
 import { embedTexts } from "@/src/ai/nvidia";
 import { chunkText } from "@/src/rag/chunk";
-import { clearIndex, listDocs, loadIndex, upsertDocument } from "@/src/rag/index";
+import { clearIndex, deleteDocument, listDocs, loadIndex, upsertDocument } from "@/src/rag/index";
 
 export const runtime = "nodejs";
 
@@ -34,9 +34,24 @@ export async function GET() {
   });
 }
 
-export async function DELETE() {
-  await clearIndex();
-  return NextResponse.json({ ok: true });
+export async function DELETE(req: Request) {
+  const { searchParams } = new URL(req.url);
+  const filename = searchParams.get("filename");
+
+  if (filename) {
+    // Delete specific document
+    await deleteDocument(filename);
+    const index = await loadIndex({ force: true });
+    return NextResponse.json({
+      ok: true,
+      docs: listDocs(index),
+      totalChunks: index.chunks.length,
+    });
+  } else {
+    // Clear all documents (backward compatibility)
+    await clearIndex();
+    return NextResponse.json({ ok: true, docs: [], totalChunks: 0 });
+  }
 }
 
 export async function POST(req: Request) {

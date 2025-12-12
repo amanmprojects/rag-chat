@@ -82,6 +82,29 @@ export function listDocs(index: RagIndex): RagDoc[] {
   return Object.values(index.docs).sort((a, b) => b.uploadedAt - a.uploadedAt);
 }
 
+export async function deleteDocument(filename: string): Promise<void> {
+  const index = await loadIndex();
+
+  // Find all document IDs with the matching filename
+  const docIdsToDelete = Object.values(index.docs)
+    .filter((d) => d.filename === filename)
+    .map((d) => d.id);
+
+  if (docIdsToDelete.length === 0) {
+    return; // Document doesn't exist, nothing to delete
+  }
+
+  // Remove chunks associated with these documents
+  index.chunks = index.chunks.filter((c) => !docIdsToDelete.includes(c.docId));
+
+  // Remove documents
+  for (const id of docIdsToDelete) {
+    delete index.docs[id];
+  }
+
+  await saveIndex(index);
+}
+
 export async function upsertDocument(args: {
   filename: string;
   bytes: number;
