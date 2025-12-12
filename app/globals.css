@@ -33,3 +33,34 @@ body {
 .scrollbar {
   scrollbar-width: thin;
 }
+
+/* Markdown content styles */
+.markdown-content {
+  line-height: 1.7;
+}
+
+.markdown-content pre {
+  margin: 1rem 0;
+}
+
+.markdown-content pre code {
+  display: block;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+}
+
+.markdown-content code {
+  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+/* Highlight.js theme adjustments for dark mode */
+@media (prefers-color-scheme: dark) {
+  .markdown-content pre code.hljs {
+    background: #0d1117 !important;
+  }
+  
+  .markdown-content pre {
+    background: #0d1117 !important;
+  }
+}

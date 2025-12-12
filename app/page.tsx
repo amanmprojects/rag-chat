@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { MarkdownRenderer } from "./components/MarkdownRenderer";
 
 type RagDoc = {
   id: string;
@@ -350,7 +351,15 @@ export default function Home() {
                         : "self-start rounded-2xl border border-zinc-200 bg-white px-4 py-3 text-sm dark:border-zinc-800 dark:bg-zinc-900"
                     }
                   >
-                    <div className="whitespace-pre-wrap leading-6">{m.content || (m.role === "assistant" && streaming ? "…" : "")}</div>
+                    {m.role === "assistant" ? (
+                      m.content ? (
+                        <MarkdownRenderer content={m.content} />
+                      ) : streaming ? (
+                        <div className="text-zinc-500">…</div>
+                      ) : null
+                    ) : (
+                      <div className="whitespace-pre-wrap leading-6">{m.content}</div>
+                    )}
                     {m.role === "assistant" && m.sources && m.sources.length > 0 ? (
                       <div className="mt-3 border-t border-zinc-200 pt-3 text-xs text-zinc-600 dark:border-zinc-800 dark:text-zinc-300">
                         <button
