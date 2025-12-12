@@ -11,14 +11,18 @@
   "dependencies": {
     "@ai-sdk/openai": "^2.0.85",
     "@lancedb/lancedb": "^0.22.3",
+    "@napi-rs/canvas": "^0.1.84",
     "ai": "^5.0.112",
     "highlight.js": "^11.11.1",
     "next": "16.0.10",
+    "p-limit": "^7.2.0",
+    "pdfjs-dist": "^5.4.449",
     "react": "19.2.1",
     "react-dom": "19.2.1",
     "react-markdown": "^10.1.0",
     "rehype-highlight": "^7.0.2",
-    "remark-gfm": "^4.0.1"
+    "remark-gfm": "^4.0.1",
+    "tesseract.js": "^6.0.1"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",

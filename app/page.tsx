@@ -482,8 +482,8 @@ export default function Home() {
           ) : null}
 
           <footer className="border-t border-zinc-200 bg-white/70 p-4 backdrop-blur dark:border-zinc-800 dark:bg-zinc-900/60">
-            <div className="flex w-full flex-col gap-3 md:flex-row md:items-end">
-              <div className="flex-1">
+            <div className="flex w-full flex-col gap-2">
+              <div className="flex w-full flex-col gap-3 sm:flex-row sm:items-end">
                 <textarea
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
@@ -493,21 +493,19 @@ export default function Home() {
                       ? "Ask a question… (Ctrl/⌘ + Enter to send)"
                       : "Upload a document first, then ask a question…"
                   }
-                  className="min-h-[72px] w-full resize-none rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-zinc-300 dark:border-zinc-800 dark:bg-zinc-900 dark:focus:ring-zinc-700"
+                  className="min-h-[72px] w-full flex-1 resize-none rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-zinc-300 dark:border-zinc-800 dark:bg-zinc-900 dark:focus:ring-zinc-700"
                 />
-                <div className="mt-2 text-xs text-zinc-500 dark:text-zinc-400">
-                  {streaming ? "Streaming…" : "Tip: Ctrl/⌘ + Enter to send"}
-                </div>
-              </div>
-              <div className="flex items-center justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => sendMessage().catch(() => {})}
                   disabled={!input.trim() || streaming}
-                  className="h-10 rounded-xl bg-zinc-900 px-5 text-sm font-medium text-white hover:bg-zinc-800 disabled:opacity-50 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-white"
+                  className="h-10 w-full flex-none rounded-xl bg-zinc-900 px-5 text-sm font-medium text-white hover:bg-zinc-800 disabled:opacity-50 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-white sm:w-auto"
                 >
                   Send
                 </button>
+              </div>
+              <div className="text-xs text-zinc-500 dark:text-zinc-400">
+                {streaming ? "Streaming…" : "Tip: Ctrl/⌘ + Enter to send"}
               </div>
             </div>
           </footer>
