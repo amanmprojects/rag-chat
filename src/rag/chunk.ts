@@ -10,9 +10,9 @@ export function chunkText(
   },
 ): Chunk[] {
   const text = input.replace(/\r\n/g, "\n");
-  const chunkSize = opts?.chunkSize ?? 4000;
-  const overlap = Math.min(opts?.overlap ?? 400, Math.max(0, chunkSize - 1));
-  const minChunkSize = opts?.minChunkSize ?? 200;
+  const chunkSize = opts?.chunkSize ?? 8000;
+  const overlap = Math.min(opts?.overlap ?? 800, Math.max(0, chunkSize - 1));
+  const minChunkSize = opts?.minChunkSize ?? 500;
   const maxChunks = opts?.maxChunks ?? 2000;
 
   if (!text.trim()) return [];

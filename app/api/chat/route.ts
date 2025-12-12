@@ -1,6 +1,6 @@
 import { streamText, type CoreMessage } from "ai";
 
-import { LMSTUDIO_CHAT_MODEL, lmstudio } from "@/src/ai/lmstudio";
+import { OPENROUTER_CHAT_MODEL, openrouter } from "@/src/ai/openrouter";
 import { embedText } from "@/src/ai/nvidia";
 import { loadIndex } from "@/src/rag/index";
 import { retrieveTopK } from "@/src/rag/retrieve";
@@ -55,7 +55,7 @@ export async function POST(req: Request) {
   ].join("\n");
 
   const result = await streamText({
-    model: lmstudio.chat(LMSTUDIO_CHAT_MODEL),
+    model: openrouter.chat(OPENROUTER_CHAT_MODEL),
     system,
     messages: incoming.map(
       (m) =>

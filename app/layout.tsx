@@ -13,8 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "RAG Chat (LM Studio)",
-  description: "Local RAG chat powered by LM Studio (OpenAI-compatible API).",
+  title: "RAG Chat (OpenRouter)",
+  description: "RAG chat powered by OpenRouter.",
 };
 
 export default function RootLayout({
