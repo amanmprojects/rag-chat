@@ -24,3 +24,12 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+/* Small app-level defaults (keep it minimal; Tailwind handles most styling). */
+* {
+  min-width: 0;
+}
+
+.scrollbar {
+  scrollbar-width: thin;
+}

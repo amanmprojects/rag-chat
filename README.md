@@ -1,4 +1,35 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+## RAG Chat (LM Studio OpenAI-like)
+
+Local “upload docs → ask questions” RAG chat UI backed by **LM Studio** running an **OpenAI-compatible** server.
+
+### Prereqs
+
+- **LM Studio** running the local server at `http://127.0.0.1:1234/v1`
+- Models loaded in LM Studio:
+  - **Chat**: `google/gemma-3-1b`
+  - **Embeddings**: `text-embedding-embeddinggemma-300m-qat`
+
+### Setup
+
+1) Install deps
+
+```bash
+npm install
+```
+
+2) Create `.env.local` (copy from `.env.example`)
+
+```bash
+copy .env.example .env.local
+```
+
+3) Run the dev server
+
+```bash
+npm run dev
+```
+
+Open `http://localhost:3000`, upload a few text-like files, then chat. Each assistant reply shows **Sources** (filename + excerpt) from the local index.
 
 ## Getting Started
 
