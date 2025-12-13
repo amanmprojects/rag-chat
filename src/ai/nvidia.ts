@@ -3,8 +3,16 @@ import OpenAI from "openai";
 const NVIDIA_EMBED_MODEL =
   process.env.NVIDIA_EMBED_MODEL ?? "baai/bge-m3";
 
+const NVIDIA_API_KEY = process.env.NVIDIA_API_KEY;
+
+if (!NVIDIA_API_KEY) {
+  throw new Error(
+    "NVIDIA_API_KEY environment variable is required. Please set it in your .env.local file."
+  );
+}
+
 const nvidiaClient = new OpenAI({
-  apiKey: process.env.NVIDIA_API_KEY,
+  apiKey: NVIDIA_API_KEY,
   baseURL: "https://integrate.api.nvidia.com/v1",
 });
 

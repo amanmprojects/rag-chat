@@ -1,8 +1,13 @@
 import { NextResponse } from "next/server";
 
-import { embedTexts } from "@/src/ai/nvidia";
 import { chunkText } from "@/src/rag/chunk";
-import { clearIndex, deleteDocument, listDocs, loadIndex, upsertDocument } from "@/src/rag/index";
+import {
+  addDocuments,
+  clearAll,
+  countChunks,
+  deleteByFilename,
+  listDocs,
+} from "@/src/rag/store";
 
 export const runtime = "nodejs";
 
@@ -27,11 +32,9 @@ async function readFileAsUtf8(file: File): Promise<string> {
 }
 
 export async function GET() {
-  const index = await loadIndex();
-  return NextResponse.json({
-    docs: listDocs(index),
-    totalChunks: index.chunks.length,
-  });
+  const docs = await listDocs();
+  const totalChunks = await countChunks();
+  return NextResponse.json({ docs, totalChunks });
 }
 
 export async function DELETE(req: Request) {
@@ -39,17 +42,12 @@ export async function DELETE(req: Request) {
   const filename = searchParams.get("filename");
 
   if (filename) {
-    // Delete specific document
-    await deleteDocument(filename);
-    const index = await loadIndex({ force: true });
-    return NextResponse.json({
-      ok: true,
-      docs: listDocs(index),
-      totalChunks: index.chunks.length,
-    });
+    await deleteByFilename(filename);
+    const docs = await listDocs();
+    const totalChunks = await countChunks();
+    return NextResponse.json({ ok: true, docs, totalChunks });
   } else {
-    // Clear all documents (backward compatibility)
-    await clearIndex();
+    await clearAll();
     return NextResponse.json({ ok: true, docs: [], totalChunks: 0 });
   }
 }
@@ -61,7 +59,7 @@ export async function POST(req: Request) {
   if (files.length === 0) {
     return NextResponse.json(
       { error: "No files uploaded. Provide form field 'files'." },
-      { status: 400 },
+      { status: 400 }
     );
   }
 
@@ -78,39 +76,29 @@ export async function POST(req: Request) {
       if (ext && !ALLOWED_EXTENSIONS.has(ext)) {
         return NextResponse.json(
           {
-            error: `Unsupported file type '${ext}'. Allowed: ${Array.from(ALLOWED_EXTENSIONS).join(
-              ", ",
-            )}`,
+            error: `Unsupported file type '${ext}'. Allowed: ${Array.from(
+              ALLOWED_EXTENSIONS
+            ).join(", ")}`,
           },
-          { status: 400 },
+          { status: 400 }
         );
       }
 
-      const text = await readFileAsUtf8(file);
-      const chunks = chunkText(text, {
-        chunkSize: 1100,
-        overlap: 220,
-        minChunkSize: 160,
-        maxChunks: 2000,
-      });
-      const embeddings = await embedTexts(chunks.map((c) => c.text));
+      // Delete existing document with same filename first
+      await deleteByFilename(filename);
 
-      await upsertDocument({
+      const text = await readFileAsUtf8(file);
+      const chunks = await chunkText(text);
+
+      const doc = await addDocuments(chunks, {
         filename,
         bytes: file.size,
-        chunks: chunks.map((c, i) => ({
-          text: c.text,
-          start: c.start,
-          end: c.end,
-          chunkIndex: c.chunkIndex,
-          embedding: embeddings[i] ?? [],
-        })),
       });
 
       results.push({
-        filename,
-        bytes: file.size,
-        chunkCount: chunks.length,
+        filename: doc.filename,
+        bytes: doc.bytes,
+        chunkCount: doc.chunkCount,
       });
     }
   } catch (e) {
@@ -118,12 +106,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: msg }, { status: 500 });
   }
 
-  const index = await loadIndex({ force: true });
-  return NextResponse.json({
-    uploaded: results,
-    docs: listDocs(index),
-    totalChunks: index.chunks.length,
-  });
+  const docs = await listDocs();
+  const totalChunks = await countChunks();
+  return NextResponse.json({ uploaded: results, docs, totalChunks });
 }
-
-

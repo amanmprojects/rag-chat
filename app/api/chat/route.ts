@@ -1,10 +1,7 @@
 import { streamText, type CoreMessage } from "ai";
 
 import { OPENROUTER_CHAT_MODEL, openrouter } from "@/src/ai/openrouter";
-import { embedText } from "@/src/ai/nvidia";
-import { loadIndex } from "@/src/rag/index";
-import { retrieveTopK } from "@/src/rag/retrieve";
-import type { RagSource } from "@/src/rag/types";
+import { similaritySearch, type RagSource } from "@/src/rag/store";
 
 export const runtime = "nodejs";
 
@@ -22,7 +19,7 @@ function buildContext(sources: RagSource[]): string {
   return sources
     .map(
       (s, i) =>
-        `[#${i + 1}] ${s.filename} (score=${s.score.toFixed(3)}, chunk=${s.chunkId})\n${s.excerpt}`,
+        `[#${i + 1}] ${s.filename} (score=${s.score.toFixed(3)})\n${s.excerpt}`
     )
     .join("\n\n");
 }
@@ -38,20 +35,16 @@ export async function POST(req: Request) {
     return new Response("Missing user message.", { status: 400 });
   }
 
-  const index = await loadIndex();
-  const queryEmbedding = await embedText(lastUser);
-  const sources = retrieveTopK({
-    queryEmbedding,
-    chunks: index.chunks,
-    topK: 6,
-  });
+  const sources = await similaritySearch(lastUser, 6);
 
   const system = [
     "You are a helpful assistant. Answer using ONLY the provided context when possible.",
     "If the context does not contain the answer, say you don't know and suggest what to upload.",
     "Be concise and specific.",
     "",
-    sources.length ? "Context:\n" + buildContext(sources) : "Context:\n(no documents uploaded yet)",
+    sources.length
+      ? "Context:\n" + buildContext(sources)
+      : "Context:\n(no documents uploaded yet)",
   ].join("\n");
 
   const result = await streamText({
@@ -62,7 +55,7 @@ export async function POST(req: Request) {
         ({
           role: m.role,
           content: m.content,
-        }) as CoreMessage,
+        }) as CoreMessage
     ),
     temperature: 0.2,
   });
@@ -76,5 +69,3 @@ export async function POST(req: Request) {
     },
   });
 }
-
-
